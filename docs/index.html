@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sh4pe // ASCII Root Exploit</title>
+<meta name="description" content="Sh4pe is an ASCII-styled root exploit app for Android with custom boot screens, preinstalled mods, Magisk boot option, and a root terminal.">
+<style>
+  :root {
+    --bg: #000;
+    --green: #39ff14;
+    --cyan: #00f0ff;
+    --pink: #ff4ddf;
+    --dim: #4e8f65;
+    --fg: #b8ffd0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+  body {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  #rain { position: fixed; inset: 0; z-index: 0; opacity: 0.35; }
+  #scan {
+    position: fixed; inset: 0; z-index: 50; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,0.28) 3px);
+  }
+  .wrap { position: relative; z-index: 10; max-width: 900px; margin: 0 auto; padding: 28px 18px 60px; }
+  header { text-align: center; padding: 22px 0 8px; }
+  pre.logo {
+    display: inline-block; text-align: left; margin: 0 auto;
+    color: var(--green); font-size: clamp(5px, 1.55vw, 13px); line-height: 1.08;
+    text-shadow: 0 0 8px rgba(57,255,20,0.55); font-weight: bold;
+    animation: flicker 4s infinite;
+  }
+  @keyframes flicker {
+    0%, 92%, 100% { opacity: 1; }
+    93% { opacity: 0.55; }
+    95% { opacity: 1; }
+    96% { opacity: 0.7; }
+  }
+  .sub { color: var(--cyan); font-size: 13px; letter-spacing: 1px; margin-top: 10px; }
+  .rainbow {
+    height: 10px; margin: 18px 0 6px; border-radius: 2px;
+    background: linear-gradient(90deg, #ff0040, #ff8c00, #ffe600, #39ff14, #00f0ff, #6a5cff, #ff4ddf, #ff0040);
+    background-size: 400% 100%;
+    animation: sweep 4s linear infinite;
+    box-shadow: 0 0 12px rgba(0,240,255,0.45);
+  }
+  @keyframes sweep { from { background-position: 0% 0; } to { background-position: 400% 0; } }
+  .meter-label { font-size: 12px; color: var(--dim); text-align: center; }
+  section { margin-top: 34px; }
+  h2 {
+    color: var(--cyan); font-size: 16px; margin: 0 0 10px;
+    border: 1px solid var(--dim); padding: 8px 12px;
+    box-shadow: 0 0 10px rgba(0,240,255,0.15);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { border-color: #234c3a; }
+    50% { border-color: #39ff14; }
+  }
+  .card {
+    border: 1px solid var(--dim); padding: 14px 16px; margin: 10px 0;
+    background: rgba(4,18,10,0.72);
+  }
+  .card b { color: var(--green); }
+  .btn {
+    display: block; text-align: center; text-decoration: none;
+    color: #e8fff0; font-weight: bold; font-size: 16px;
+    border: 1px solid var(--green); padding: 15px 16px; margin: 10px 0;
+    background: rgba(10,35,18,0.75); transition: all 0.15s;
+    box-shadow: 0 0 12px rgba(57,255,20,0.2);
+  }
+  .btn:hover { background: rgba(57,255,20,0.16); box-shadow: 0 0 22px rgba(57,255,20,0.55); transform: translateY(-1px); }
+  .btn.alt { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,240,255,0.2); }
+  .btn.alt:hover { background: rgba(0,240,255,0.14); box-shadow: 0 0 22px rgba(0,240,255,0.5); }
+  .btn.pink { border-color: var(--pink); box-shadow: 0 0 12px rgba(255,77,223,0.2); }
+  .btn.pink:hover { background: rgba(255,77,223,0.14); box-shadow: 0 0 22px rgba(255,77,223,0.5); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .feature { border: 1px solid #234c3a; padding: 12px 14px; background: rgba(4,18,10,0.65); }
+  .feature .t { color: var(--green); font-weight: bold; margin-bottom: 4px; }
+  .feature .d { font-size: 13px; color: var(--fg); }
+  .tag { display: inline-block; font-size: 11px; border: 1px solid var(--dim); padding: 1px 6px; margin-left: 6px; color: var(--cyan); }
+  #term {
+    border: 1px solid var(--green); background: #020b04; padding: 12px 14px;
+    min-height: 170px; max-height: 240px; overflow: hidden;
+    color: var(--green); font-size: 13px; white-space: pre-wrap;
+    box-shadow: inset 0 0 18px rgba(57,255,20,0.08);
+  }
+  .cursor { display: inline-block; width: 8px; height: 14px; background: var(--green); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  pre.vr { color: var(--cyan); text-align: center; font-size: clamp(4px, 1.2vw, 10px); line-height: 1.1; margin: 12px 0; white-space: pre; overflow-x: auto; }
+  ol { margin: 8px 0 0 20px; padding: 0; }
+  li { margin: 5px 0; }
+  code { color: var(--cyan); }
+  .warn { border-color: var(--pink); color: #ffd6f5; }
+  footer { margin-top: 44px; text-align: center; font-size: 12px; color: var(--dim); }
+  .spin { display: inline-block; width: 1ch; }
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div id="scan"></div>
+<div class="wrap">
+  <header>
+    <pre class="logo" aria-label="Sh4pe Exploit">
+  ____  _    _  _   _  ____  _____
+ / ___|| |  | || | | ||  _ \| ____|
+ \___ \| |__| || |_| || |_) |  _|
+  ___) |  __  ||  _  ||  __/| |___
+ |____/|_|  |_||_| |_||_|   |_____|
+            E X P L O I T
+    </pre>
+    <div class="sub">&gt;&gt; ASCII ROOT CONSOLE // root.sh4pe.exploit &lt;&lt;</div>
+    <div class="rainbow"></div>
+    <div class="meter-label">RAINBOW POWER INDICATOR &mdash; 100% ASCII &mdash; 21 MODS PREINSTALLED</div>
+  </header>
+
+  <section>
+    <h2>+-- DOWNLOAD --+</h2>
+    <a class="btn" href="Sh4pe.apk" download> [ &gt; DOWNLOAD SH4PE.APK ] </a>
+    <a class="btn alt" href="https://github.com/notfexz/sh4pe-root"> [ &gt; VIEW SOURCE ON GITHUB ] </a>
+    <div class="card">
+      Package: <b>root.sh4pe.exploit</b> &nbsp;|&nbsp; App: <b>Sh4pe</b> &nbsp;|&nbsp; Android 7.0+ (minSdk 24) &nbsp;|&nbsp; arm64-v8a
+      <br>The APK installs beside the original ReLapse app because it uses a new package name.
+    </div>
+  </section>
+
+  <section>
+    <h2>+-- BOOT SEQUENCE --+</h2>
+    <pre class="vr" id="vr"></pre>
+    <div id="term"></div>
+  </section>
+
+  <section>
+    <h2>+-- MODS (ALL PREINSTALLED) --+</h2>
+    <div class="grid">
+      <div class="feature"><div class="t">[x] Rainbow Power Indicator</div><div class="d">Animated rainbow power bar, battery percent, and live root meter. ON by default.</div></div>
+      <div class="feature"><div class="t">[x] ASCII Boot Screens</div><div class="d">Rotating ASCII VR headset with "Sh4pe Exploit" in ASCII below it. Plus Logo Storm, Matrix Terminal, and Magdisk boot screens.</div></div>
+      <div class="feature"><div class="t">[x] Matrix Rain + CRT FX</div><div class="d">ASCII rain, CRT scanlines, rolling band, glitch FX, sparkle particles, neon borders, and ASCII spinners.</div></div>
+      <div class="feature"><div class="t">[x] Magdisk (Magisk) Boot</div><div class="d">Boot option that arms root on boot and soft reboot, then starts the root service with Magisk/Zygisk.</div></div>
+      <div class="feature"><div class="t">[x] Root Terminal</div><div class="d">In-app root shell over /data/local/tmp/su. Type commands, use quick buttons, scroll live output.</div></div>
+      <div class="feature"><div class="t">[x] Animation Lab</div><div class="d">Toggle every effect live, cycle animation speed, and preview all boot screens.</div></div>
+      <div class="feature"><div class="t">[ ] System Mods</div><div class="d">DenyList, OTA Blocker, Stay Awake, Fixed Performance, SELinux Permissive, Thermal Override, Wireless ADB Keepalive.</div></div>
+      <div class="feature"><div class="t">[x] Root Check + Info</div><div class="d">Checks for su, Magisk socket, boot marker, device and kernel info.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>+-- INSTALL STEPS --+</h2>
+    <div class="card">
+      <ol>
+        <li>Download <b>Sh4pe.apk</b> and allow install from unknown sources.</li>
+        <li>Open <b>Sh4pe</b>. Tap the boot screen or wait for it to finish.</li>
+        <li>Press <b>RUN EXPLOIT ENGINE</b> and pair wireless ADB as the engine asks.</li>
+        <li>Open <b>MODS MENU</b> to toggle mods, then <b>APPLY SYSTEM MODS (ROOT)</b> to apply system mods.</li>
+        <li>Open <b>ROOT TERMINAL (SH)</b> to run root commands.</li>
+        <li>Open <b>BOOT WITH MAGISK / OPTIONS</b> to arm Magdisk boot.</li>
+      </ol>
+    </div>
+    <div class="card warn">
+      <b>NOTE:</b> This is a fork of the original ReLapse engine, rebranded to Sh4pe. Only use it on devices you own.
+      The original <code>assets/one.sh</code> payload and its SHA-256 check are unchanged.
+    </div>
+  </section>
+
+  <footer>
+    &lt; Sh4pe Exploit v1.0.0 // 100% ASCII // root.sh4pe.exploit &gt;
+    <br><span class="spin" id="spin">|</span> <span id="tick">VR CORE: SPINNING IN ASCII</span> <span class="spin" id="spin2">|</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // Matrix rain.
+  var c = document.getElementById('rain');
+  var ctx = c.getContext('2d');
+  var cols, drops, chars = '01ABCDEF#$%&@*+=-<>[]{}'.split('');
+  var font = 14;
+  function resize() {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    cols = Math.floor(c.width / font);
+    drops = [];
+    for (var i = 0; i < cols; i++) drops[i] = Math.random() * -c.height / font;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  function draw() {
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#39ff14';
+    ctx.font = font + 'px monospace';
+    for (var i = 0; i < cols; i++) {
+      var ch = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(ch, i * font, drops[i] * font);
+      if (drops[i] * font > c.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i] += 0.6;
+    }
+  }
+  setInterval(draw, 50);
+
+  // Typing boot log.
+  var lines = [
+    '> SH4PE BOOT v1.0.0',
+    '> loading ASCII core ............... [OK]',
+    '> rotating VR renderer ............. [OK]',
+    '> rainbow power indicator .......... [ON]',
+    '> preinstalled mods ................ 21',
+    '> magdisk boot option .............. ready',
+    '> root terminal .................... ready',
+    '> sh4pe# _'
+  ];
+  var term = document.getElementById('term');
+  var li = 0, ci = 0, out = '';
+  function type() {
+    if (li >= lines.length) {
+      setTimeout(function () { out = ''; li = 0; ci = 0; term.textContent = ''; type(); }, 3500);
+      return;
+    }
+    var line = lines[li];
+    out += line.charAt(ci);
+    ci++;
+    if (ci >= line.length) {
+      out += '\n';
+      li++;
+      ci = 0;
+      term.textContent = out;
+      setTimeout(type, 280);
+    } else {
+      term.textContent = out;
+      setTimeout(type, 22);
+    }
+  }
+  type();
+
+  // Rotating ASCII VR (3D wireframe box).
+  var vrEl = document.getElementById('vr');
+  var box = [
+    [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+    [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]
+  ];
+  var edges = [
+    [0,1],[1,2],[2,3],[3,0],
+    [4,5],[5,6],[6,7],[7,4],
+    [0,4],[1,5],[2,6],[3,7]
+  ];
+  var W = 46, H = 16, ang = 0;
+  var glyphs = ['.', ':', '-', '=', '+', '*', '#', '%', '@'];
+  function renderVR() {
+    var grid = [];
+    for (var y = 0; y < H; y++) {
+      var row = [];
+      for (var x = 0; x < W; x++) row.push(' ');
+      grid.push(row);
+    }
+    var ca = Math.cos(ang), sa = Math.sin(ang);
+    var cb = Math.cos(ang * 0.63 + 0.5), sb = Math.sin(ang * 0.63 + 0.5);
+    var pts = [];
+    for (var i = 0; i < box.length; i++) {
+      var p = box[i];
+      var x1 = p[0] * ca - p[2] * sa;
+      var z1 = p[0] * sa + p[2] * ca;
+      var y1 = p[1] * cb - z1 * sb;
+      var z2 = p[1] * sb + z1 * cb;
+      var f = 3.4 / (3.4 + z2);
+      pts.push([Math.round(W / 2 + x1 * f * 7), Math.round(H / 2 + y1 * f * 4.2), z2]);
+    }
+    for (var e = 0; e < edges.length; e++) {
+      var a = pts[edges[e][0]], b = pts[edges[e][1]];
+      var depth = (a[2] + b[2]) / 2;
+      var g = glyphs[Math.max(0, Math.min(glyphs.length - 1, Math.round((3.4 - depth) * 1.0)))];
+      var steps = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+      for (var s = 0; s <= steps; s++) {
+        var t = steps === 0 ? 0 : s / steps;
+        var px = Math.round(a[0] + (b[0] - a[0]) * t);
+        var py = Math.round(a[1] + (b[1] - a[1]) * t);
+        if (px >= 0 && px < W && py >= 0 && py < H) grid[py][px] = g;
+      }
+    }
+    var text = '';
+    for (var yy = 0; yy < H; yy++) text += grid[yy].join('') + '\n';
+    vrEl.textContent = text;
+    ang += 0.055;
+  }
+  renderVR();
+  setInterval(renderVR, 70);
+
+  // Spinner + ticker.
+  var spins = document.getElementById('spin');
+  var spin2 = document.getElementById('spin2');
+  var tick = document.getElementById('tick');
+  var msgs = [
+    'VR CORE: SPINNING IN ASCII',
+    'RAINBOW POWER: 100%',
+    'MODS: 21 PREINSTALLED',
+    'BOOT: MAGISK (MAGDISK) READY',
+    'ROOT TERMINAL: READY'
+  ];
+  var n = 0;
+  setInterval(function () {
+    var ch = '|/-\\'.charAt(n % 4);
+    spins.textContent = ch;
+    spin2.textContent = ch;
+    if (n % 26 === 0) tick.textContent = msgs[(n / 26 | 0) % msgs.length];
+    n++;
+  }, 110);
+})();
+</script>
+</body>
+</html>
