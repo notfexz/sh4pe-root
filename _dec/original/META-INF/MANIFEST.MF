@@ -1,0 +1,35 @@
+Manifest-Version: 1.0
+
+Name: AndroidManifest.xml
+SHA-256-Digest: lOoZOVqh13yVNrKl7FYcBQ/F39wkTuiZfBMqYPV5ByI=
+
+Name: assets/antroot/antroot.js
+SHA-256-Digest: z/n4ne6VyHu0/3Pkso782KKf+qMbYyjHv9WB8+UerZo=
+
+Name: assets/antroot/auth-bypass.js
+SHA-256-Digest: 6hiimVGcKjau/0Uwqf1/PhuNz/fmBMEV/Kyq+YcbZXA=
+
+Name: assets/antroot/bypass-root-hooks.js
+SHA-256-Digest: c87r5GfuRjTxSY7FjlGJXsNN/AV6HGP86XxRwspP3Zs=
+
+Name: assets/antroot/enforce_fake
+SHA-256-Digest: micfKpFrC27mzsskJvCzIG7wdFeL5V2byU9vP+Orhqo=
+
+Name: assets/antroot/integrity-bypass.js
+SHA-256-Digest: AHfnds3fqrKO3qtcZpMv8mKQihEWAm/d1pcwM86X078=
+
+Name: assets/one.sh
+SHA-256-Digest: QUFL/g+ID7JnabGPIne3HnH4BeBsnTj4zafsz4g4Ki4=
+
+Name: classes.dex
+SHA-256-Digest: qjQLYQM+oNuHO9R1Mr3tV9/IOhPFwhlsZh82grw+hOM=
+
+Name: lib/arm64-v8a/libadb.so
+SHA-256-Digest: R+oDX6XtV/YUmisCW7vUshWEw1XAXQQAQWgEcV5MEt4=
+
+Name: res/drawable/icon.png
+SHA-256-Digest: wLtTtoDBEQ/wzYUtjQngSilSTDXSZXIZxgKy9w/oYP0=
+
+Name: resources.arsc
+SHA-256-Digest: L/g3fPsUNQ0nZE1J6rVuCg6IVShrzszHWxKxUONwPgY=
+

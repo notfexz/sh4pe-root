@@ -1,0 +1,7 @@
+_apk/
+_classes/
+_dex/
+_out/
+*.idsig
+sh4pe.keystore
+*.class
