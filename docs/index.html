@@ -15,7 +15,11 @@
     --fg: #b8ffd0;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+    cursor: url('cursor.svg') 3 2, crosshair;
+  }
+  a, .btn, button { cursor: url('cursor.svg') 3 2, pointer; }
   body {
     font-family: "Courier New", Courier, monospace;
     font-size: 15px;
